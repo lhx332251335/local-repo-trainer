@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Repo Trainer Dashboard</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .sidebar { min-height: 100vh; background-color: #343a40; color: white; }
+        .nav-link { color: rgba(255,255,255,.8); }
+        .nav-link:hover, .nav-link.active { color: white; background-color: rgba(255,255,255,.1); }
+        .card { margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .console-output { 
+            background-color: #212529; 
+            color: #00ff00; 
+            font-family: 'Courier New', Courier, monospace;
+            padding: 15px;
+            border-radius: 5px;
+            height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-size: 0.9rem;
+        }
+        .data-item { border-left: 4px solid #0d6efd; background-color: white; margin-bottom: 10px; padding: 10px; border-radius: 4px; }
+        .data-label { font-weight: bold; color: #6c757d; font-size: 0.8rem; text-transform: uppercase; }
+        pre { background: #f1f3f5; padding: 10px; border-radius: 4px; max-height: 300px; }
+        .badge-scene1 { background-color: #198754; }
+        .badge-scene2 { background-color: #0d6efd; }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-2 sidebar p-3">
+            <h4 class="mb-4"><i class="bi bi-robot"></i> Repo Trainer</h4>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#" onclick="showSection('dashboard')">
+                        <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showSection('data')">
+                        <i class="bi bi-database me-2"></i> Data Viewer
+                    </a>
+                </li>
+            </ul>
+            <div class="mt-5 small text-white-50">
+                <p>Status: <span class="text-success">● Online</span></p>
+                <div id="config-info"></div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-10 p-4">
+            
+            <!-- Dashboard Section -->
+            <div id="section-dashboard">
+                <h2 class="mb-4">Task Console</h2>
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" id="force-analysis">
+                    <label class="form-check-label">Force regenerate chunks/skeleton</label>
+                </div>
+                
+                <div class="row">
+                    <!-- Scene 1 Card -->
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0"><i class="bi bi-code-slash me-2"></i> Scene 1: Business Q&A</h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted small">Generate detailed Q&A pairs from Java code chunks.</p>
+                                <form id="form-scene1">
+                                    <div class="mb-3">
+                                        <label class="form-label">Chunk Count (Limit)</label>
+                                        <input type="number" class="form-control" id="s1-limit" value="10" min="1">
+                                        <div class="form-text">Number of randomly sampled code chunks</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Q&A per Chunk</label>
+                                        <input type="number" class="form-control" id="s1-qa-count" value="3" min="1">
+                                    </div>
+                                    <div class="mb-3 form-check">
+                                        <input type="checkbox" class="form-check-input" id="s1-dry-run">
+                                        <label class="form-check-label">Dry Run (mocked, no LLM call)</label>
+                                    </div>
+                                    <button type="button" class="btn btn-success w-100" onclick="runTask('scene1')">
+                                        <i class="bi bi-play-fill"></i> Run Scene 1
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scene 2 Card -->
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="bi bi-diagram-3 me-2"></i> Scene 2: Architecture Design</h5>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-muted small">Generate requirement analysis and design plans from the project skeleton.</p>
+                                <form id="form-scene2">
+                                    <div class="mb-3">
+                                        <label class="form-label">Number of Plans (Count)</label>
+                                        <input type="number" class="form-control" id="s2-count" value="3" min="1">
+                                    </div>
+                                    <div class="mb-3 form-check">
+                                        <input type="checkbox" class="form-check-input" id="s2-dry-run">
+                                        <label class="form-check-label">Dry Run (mocked, no LLM call)</label>
+                                    </div>
+                                    <button type="button" class="btn btn-primary w-100" onclick="runTask('scene2')">
+                                        <i class="bi bi-play-fill"></i> Run Scene 2
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Console Output -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-terminal me-2"></i> Execution Logs</span>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="clearConsole()">Clear</button>
+                            </div>
+                            <div class="card-body p-0">
+                                <div id="console" class="console-output">Waiting to start tasks...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Viewer Section -->
+            <div id="section-data" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Data Viewer</h2>
+                    <div class="d-flex gap-2">
+                        <select class="form-select" id="dataset-select" style="width: 200px;">
+                            <option value="combined_sft">combined_sft.jsonl</option>
+                            <option value="scene1_sft">scene1_sft.jsonl</option>
+                            <option value="scene2_sft">scene2_sft.jsonl</option>
+                            <option value="scene1_raw">scene1_raw.jsonl</option>
+                            <option value="scene2_raw">scene2_raw.jsonl</option>
+                            <option value="scene1_error">scene1_error.log</option>
+                            <option value="scene2_error">scene2_error.log</option>
+                        </select>
+                        <input type="number" class="form-control" id="data-limit" value="20" style="width: 100px;" placeholder="Limit">
+                        <button class="btn btn-primary" onclick="loadData()">Refresh</button>
+                    </div>
+                </div>
+                <div id="data-list"></div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Load backend configuration and surface model/repo info
+    async function loadConfig() {
+        try {
+            const res = await fetch('/api/config');
+            const config = await res.json();
+            const html = `
+                <hr>
+                <div><strong>Repo:</strong> <span title="${config.target_repo_path}">${config.target_repo_path.split(/[\\/]/).pop()}</span></div>
+                <div><strong>Model:</strong> ${config.model_name}</div>
+            `;
+            document.getElementById('config-info').innerHTML = html;
+        } catch (e) {
+            console.error("Config load failed", e);
+        }
+    }
+
+    // Toggle between dashboard and data viewer sections
+    function showSection(sectionId) {
+        document.getElementById('section-dashboard').style.display = sectionId === 'dashboard' ? 'block' : 'none';
+        document.getElementById('section-data').style.display = sectionId === 'data' ? 'block' : 'none';
+        
+        // Update active nav state
+        document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+        event.target.classList.add('active');
+
+        if (sectionId === 'data') loadData();
+    }
+
+    // Trigger Scene1/Scene2 generation via backend API
+    async function runTask(scene) {
+        const consoleEl = document.getElementById('console');
+        consoleEl.innerText = `[${new Date().toLocaleTimeString()}] Starting task ${scene}...\n`;
+        
+        const payload = { scene };
+        
+        if (scene === 'scene1') {
+            payload.limit = parseInt(document.getElementById('s1-limit').value);
+            payload.qa_count = parseInt(document.getElementById('s1-qa-count').value);
+            payload.dry_run = document.getElementById('s1-dry-run').checked;
+            payload.force_analysis = document.getElementById('force-analysis').checked;
+        } else {
+            payload.count = parseInt(document.getElementById('s2-count').value);
+            payload.dry_run = document.getElementById('s2-dry-run').checked;
+            payload.force_analysis = document.getElementById('force-analysis').checked;
+        }
+
+        try {
+            const res = await fetch('/api/run', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            
+            let output = `[${new Date().toLocaleTimeString()}] Task completed (Exit: ${data.returncode})\n`;
+            output += `Command: ${data.cmd}\n\n`;
+            if (data.preflight && !data.preflight.skipped) {
+                output += `-- Preflight (Analyzer) --\n`;
+                if (data.preflight.cmd) output += `Cmd: ${data.preflight.cmd}\n`;
+                if (data.preflight.stdout) output += `STDOUT:\n${data.preflight.stdout}\n`;
+                if (data.preflight.stderr) output += `STDERR:\n${data.preflight.stderr}\n`;
+                output += '\n';
+            } else if (data.preflight && data.preflight.skipped) {
+                output += `Preflight: Chunks/skeleton already present, reuse existing artifacts\n\n`;
+            }
+            if (data.stdout) output += `STDOUT:\n${data.stdout}\n`;
+            if (data.stderr) output += `STDERR:\n${data.stderr}\n`;
+            if (data.error) output += `ERROR: ${data.error}\n`;
+
+            consoleEl.innerText = output;
+        } catch (e) {
+            consoleEl.innerText += `\n[Error] Request failed: ${e.message}`;
+        }
+    }
+
+    function clearConsole() {
+        document.getElementById('console').innerText = 'Ready.';
+    }
+
+    // Fetch and render dataset samples
+    async function loadData() {
+        const list = document.getElementById('data-list');
+        list.innerHTML = '<div class="text-center p-5"><div class="spinner-border text-primary"></div></div>';
+        
+        const ds = document.getElementById('dataset-select').value;
+        const limit = document.getElementById('data-limit').value;
+
+        try {
+            const res = await fetch(`/api/data?dataset=${encodeURIComponent(ds)}&limit=${limit}`);
+            const data = await res.json();
+            
+            list.innerHTML = '';
+            if (!data.items || data.items.length === 0) {
+                list.innerHTML = '<div class="alert alert-info">No data</div>';
+                return;
+            }
+
+            data.items.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'data-item shadow-sm';
+                
+                if (item.log) {
+                    // Log view
+                    div.innerHTML = `<pre class="m-0" style="background:none; padding:0;">${escapeHtml(item.log)}</pre>`;
+                } else {
+                    // JSON view
+                    const instruction = item.instruction ? `<div class="mb-2"><span class="data-label">Instruction:</span> <strong>${escapeHtml(item.instruction)}</strong></div>` : '';
+                    div.innerHTML = `
+                        <div class="d-flex justify-content-between">
+                            <span class="badge bg-secondary mb-2">#${idx + 1}</span>
+                        </div>
+                        ${instruction}
+                        <details class="mb-1">
+                            <summary class="btn btn-sm btn-outline-secondary py-0">Input / Context</summary>
+                            <pre class="mt-2">${escapeHtml(item.input || JSON.stringify(item, null, 2))}</pre>
+                        </details>
+                        <details>
+                            <summary class="btn btn-sm btn-outline-secondary py-0">Output / Response</summary>
+                            <pre class="mt-2">${escapeHtml(item.output || '')}</pre>
+                        </details>
+                    `;
+                }
+                list.appendChild(div);
+            });
+        } catch (e) {
+            list.innerHTML = `<div class="alert alert-danger">Load failed: ${e.message}</div>`;
+        }
+    }
+
+    // Escape HTML entities for safe rendering
+    function escapeHtml(str) {
+        if (typeof str !== 'string') return str;
+        return str.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    }
+
+    // Init
+    loadConfig();
+    // Default show
+    showSection('dashboard');
+</script>
+</body>
+</html>

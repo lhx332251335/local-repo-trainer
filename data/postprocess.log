@@ -1,0 +1,13 @@
+[2025-12-07T11:35:35.685744Z] scene1 丢弃 30 条
+[2025-12-07T11:35:35.686308Z] 完成后处理 scene1:0 scene2:0 combined:0
+[2025-12-07T12:19:46.030108Z] dropped 30 Scene1 records
+[2025-12-07T12:19:46.032383Z] postprocess finished scene1:0 scene2:5 combined:5
+[2025-12-07T12:27:04.045161Z] postprocess finished scene1:72 scene2:5 combined:77
+[2025-12-07T12:44:15.894656Z] dropped 6 Scene1 records
+[2025-12-07T12:44:15.896893Z] postprocess finished scene1:0 scene2:5 combined:5
+[2025-12-07T12:44:18.193675Z] dropped 6 Scene1 records
+[2025-12-07T12:44:18.193675Z] postprocess finished scene1:0 scene2:0 combined:0
+[2025-12-07T12:45:31.869861Z] dropped 6 Scene1 records
+[2025-12-07T12:45:31.870450Z] postprocess finished scene1:0 scene2:1 combined:1
+[2025-12-07T13:52:15.384038Z] dropped 6 Scene1 records
+[2025-12-07T13:52:15.386158Z] postprocess finished scene1:0 scene2:5 combined:5

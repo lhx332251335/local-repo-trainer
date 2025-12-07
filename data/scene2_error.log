@@ -1,0 +1,9 @@
+[2025-12-07T12:44:18.192675Z] Failed to parse JSON object: [
+  {
+    "question": "How does the endpoint handle insufficient permissions?",
+    "thinking_trace": "Reviewing the method signature shows no explicit authorization. It likely relies on upstream gateway or security filters.",
+    "answer": "The endpoint delegates permission checks to upstream security layers."
+  },
+  {
+    "question": "How is the default retry delay determined?",
+    "thinking_tr
